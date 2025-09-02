@@ -45,144 +45,127 @@ class Crivo(MovingCameraScene):
                 self.numeros[j] = Text(f"{j}", font_size = 40).move_to((x_pos, y_pos, 0))
                 self.add(self.numeros[j])
 
-            print(f'{j}', y_pos)
-
         self.remove(self.numeros[1])
-
-    def risca_numeros(self, numero: Mobject):
-
-        nx, ny = numero.get_x(), numero.get_y()
-        altura = numero.get_height()
-        largura = numero.get_width()
-
-        linha = Line(start=np.array([nx - largura/2 - largura / 5, ny + altura/2 + altura / 5, 0]),
-                     end=np.array([nx + largura/2 + largura / 5, ny - altura/2 - altura /5, 0]),
-                     color=RED)
-
-        _, yi, _ = linha.get_start()
-        _, yf, _ = linha.get_end()
-
-        if yi > yf:
-            quina = linha.get_start()
-        else:
-            quina = linha.get_end()
-
-        #self.play(GrowFromEdge(linha, quina), run_time=0.10)
-
-        return linha, quina  # Quina não está funcionando direito
+        
+        # Gerar linhas
+        self.linhas = dict()
+        for i in range(1, 11):
+            group = VGroup(*[self.numeros[i] for i in range(10 * (i - 1) + 1, 10 * i + 1)])
+            self.linhas[i] = group
 
     def gera_multiplos(self, n: int):
         multiplos = []
         for i in range(n, n * (100 // n) + n, n):
             multiplos.append(i)
-        #print(multiplos)
         return multiplos
+    
+    def gera_dicionario_multiplos(self, keys):
+        """
+         Retorna dicionário {Primo: Multiplos} sem repetir valores.
+        """
+        
+        output_dict = dict()
+        conferidos = set()
+        for n in keys:
+            multiplos = self.gera_multiplos(n)[1:]
+            novos_primos = [m for m in multiplos if m not in conferidos]
+            output_dict[n] = novos_primos
+            
+            conferidos.update(novos_primos)
+        return output_dict
+    
+    def focar_numero(self, numero):
+        circle = Circle(color=YELLOW, radius=self.linhas[1].height / 2 + 0.2).move_to(self.numeros[numero])
+        self.play(FadeIn(circle), run_time=0.30)
+        
+#        self.focus = Arrow(
+#            start=self.numeros[numero].get_center() + UP*1,
+#            end=self.numeros[numero].get_center() + UP*0.5,
+#            buff=0,
+#            color=YELLOW
+#        ).scale(1.5)
+#        self.play(GrowArrow(self.focus), run_time=0.3)
 
     def crivo(self):
 
         ns = [i for i in range(2, 101)]
 
-        multiplos_dos_primos = dict()
         primos = [2, 3, 5, 7]
-        primos_gerados = []
-        for i, n in enumerate(primos):
-            # Para facilitar o código, vamos os múltiplos de p se ele for um múltiplo do primo anterior, sendo p primo.
-            # Precisamos fazer isso justamente para verificar na diferença de altura de y na hora de mover a câmera,
-            # pois o multiplo anterior já pode ter ocorrido.
-            multiplos = self.gera_multiplos(n)[1:]
-
-            if n > 2:
-                for primo_gerado in primos_gerados:  # Precisamos verificar se já repetiu em todos os primos anteriores
-                    for multiplo in multiplos:
-                        if multiplo in multiplos_dos_primos[primo_gerado]:
-                            multiplos.remove(multiplo)
-                primos_gerados.append(n)
-                multiplos_dos_primos[n] = multiplos
-            else:
-                multiplos_dos_primos[2] = multiplos
-                primos_gerados.append(2)
-
-        self.linhas = dict()
-        for i in range(1, 11):
-
-            group = VGroup(*[self.numeros[i] for i in range(10 * (i - 1) + 1, 10 * i + 1)])
-            self.linhas[i] = group
-
+        multiplos_dos_primos = self.gera_dicionario_multiplos(primos) # {Primo: Multiplos} sem redundância
+        
         for primo in multiplos_dos_primos:
-
-            circle = Circle(color=YELLOW, radius=self.linhas[1].height / 2 + 0.2).move_to(self.numeros[primo])
-            self.play(FadeIn(circle), run_time=0.30)
-
-            animacoes = dict()
-            grupos = dict()
+            self.focar_numero(primo)
+            
             for i, multiplo in enumerate(multiplos_dos_primos[primo]):
-
-                if multiplo in ns:
-                    #print('p', primo)
-                    if self.numeros[multiplos_dos_primos[primo][i - 1]].get_y() > self.numeros[multiplos_dos_primos[primo][i]].get_y():
-                        # Verica se houve mudança de linha. Se sim, executa as animações
-                        # da linha anterior e depois muda de linha.
-                        # A verificação sempre tem que ser pelos índices e nunca pelos múltiplos, justamente pela filtragem...
-
-                        try:
-                            self.play(*[GrowFromEdge(animacao, quina) for animacao, quina in
-                                      animacoes.values()], run_time=0.1)
-                            self.remove(*[grupo for grupo in grupos.values()])
-                        except ValueError:
-                            pass
-
-                        self.play(
-                            self.camera.frame.animate
-                            .set(width=self.linhas[multiplo // 11 + 1].width * 1.1)
-                            .move_to(self.linhas[multiplo // 11 + 1]),
-                            run_time=1)
-                        self.wait(1)
-
-                        animacoes = dict()
-                        grupos = dict()
-
-                    animacoes[multiplo] = self.risca_numeros(self.numeros[multiplo])
-                    grupos[multiplo] = Group(self.risca_numeros(self.numeros[multiplo])[0], self.numeros[multiplo])
-                    ns.remove(multiplo)
-
-                if multiplo == multiplos_dos_primos[primo][-1] and self.numeros[multiplo].get_y() == -5:
-                    # -5 é a coordenada y da última linha
-                    # Precisamos verificar se é o último elemento na última linha.
-
-                    print(f'Animações {primo}', animacoes)
-
+                if multiplo not in ns:
+                    continue
+                
+                num = self.numeros[multiplo]
+                
+                if i < 3:
                     self.play(
                         self.camera.frame.animate
                         .set(width=self.linhas[multiplo // 11 + 1].width * 1.1)
                         .move_to(self.linhas[multiplo // 11 + 1]),
-                        run_time=1)
-                    self.wait(1)
+                           run_time=1)
+                    
+                    circle = Circle(color=RED, radius=self.linhas[1].height / 2 + 0.2).move_to(num)
+                    self.play(FadeIn(circle), run_time = 0.30)
+                    self.play(FadeOut(circle), runtime = 0.5)
+                    
+                    self.play(
+                        num.animate.set_color(RED).set_opacity(0.5),
+                        run_time = 0.25)
+                    
+                    ns.remove(multiplo)
+                    
+                    if i == 2:
+                        self.play(Restore(self.camera.frame))
+                        
+                    continue
+                       
+                self.play(
+                    num.animate.set_color(RED).set_opacity(0.5),
+                    run_time=0.2)
+                ns.remove(multiplo)
 
-                    try:
-                        self.play(*[GrowFromEdge(animacao, quina) for animacao, quina in
-                                    animacoes.values()], run_time=0.1)
-                        self.remove(*[grupo for grupo in grupos.values()])
-                    except ValueError:
-                        pass
+    def apaga_nao_primos(self):
+        tudo_na_tela = self.mobjects
+        nao_primos = [elemento for elemento in tudo_na_tela
+                    if isinstance(elemento, Text) and elemento.get_color() == RED]
+        self.play(*[FadeOut(composto) for composto in nao_primos], run_time=0.5)
+        self.remove(*nao_primos)
+        
+    def alinha_primos(self):
+        primos_restantes = [
+            elemento for elemento in self.mobjects
+            if isinstance(elemento, Text)
+        ]
 
-                    """self.play(
-                        self.camera.frame.animate
-                        .set(width=self.linhas[multiplo // 11 + 1].width * 1.1)
-                        .move_to(self.linhas[multiplo // 11 + 1]),
-                        run_time=1)
-                    self.wait(1)"""
+        spacing = 1.0  
+        total = len(primos_restantes)
+        start_x = - (total - 1) / 2 * spacing 
 
-                    animacoes = dict()
-                    grupos = dict()
+        animations = []
+        for idx, num in enumerate(primos_restantes):
+            row = idx // 15
+            col = idx % 15
 
-            self.play(Restore(self.camera.frame))
-            self.wait(0.5)
-            self.play(FadeOut(circle, run_time=0.30))
-            self.remove(circle)
+            total_in_row = min(15, len(primos_restantes) - row * 15)
+            start_x = - (total_in_row - 1) / 2 * spacing  # centraliza
 
-        for primo in ns:
-            circle = Circle(color=YELLOW, radius=self.linhas[1].height / 2 + 0.2).move_to(self.numeros[primo])
-            self.play(FadeIn(circle), run_time=0.30)
+            target_pos = np.array([start_x + col * spacing, 2 - row * 1.2, 0])
+            animations.append(num.animate.move_to(target_pos))
+
+        self.play(*animations, run_time=2)
+        
+    def remove_highlights(self):
+        highlights = [
+            elemento for elemento in self.mobjects
+            if isinstance(elemento, VMobject) and not isinstance(elemento, Text)
+        ]
+        self.play(*[FadeOut(h) for h in highlights], run_time=0.5)
+        self.remove(*highlights)
 
 
     def construct(self):
@@ -194,4 +177,9 @@ class Crivo(MovingCameraScene):
         self.wait(2)
         self.crivo()
         self.play(Restore(self.camera.frame))
+        self.wait(1)
+        self.apaga_nao_primos()
+        self.remove_highlights()
+        self.wait(1)
+        self.alinha_primos()
         self.wait(3)
