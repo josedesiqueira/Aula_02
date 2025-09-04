@@ -50,7 +50,16 @@ class Sort(Scene):
         self.play(
             marker.animate.shift(
                 RIGHT * distance),
-                run_time = 0.2)
+                run_time = 0.4)
+    
+    def draw_changed_array(self, data):
+        changed = []
+        for index, number in enumerate(data["array"]):
+                current_number = self.cells[index][1]
+                if current_number.text != str(number):
+                    new_text = Text(str(number), font_size=36).move_to(self.cells[index][0].get_center())
+                    changed.append(Transform(current_number, new_text))
+        self.play(*changed, run_time = 1)
         
     def animate_selection(self, array):
         tape = Tape(array)
@@ -63,19 +72,12 @@ class Sort(Scene):
         last_i = 0
         while tape.selection_sort_step():
             data = tape.get_selection_data()
-            if data["i"] != last_i:
-                self.wait(1)
+            
+            if data["i"] != last_i: #i changed
                 last_i = data["i"]
-            
-            for index, number in enumerate(data["array"]):
-                self.play(
-                    Transform(
-                        self.cells[index][1],
-                        Text(str(number), font_size=36).move_to(self.cells[index][0].get_center())
-                    ),
-                    run_time=0.3
-                )
-            
+                
+                self.draw_changed_array(data)
+                  
             for key in ["i", "min", "j" ]:
                 if key in markers:
                     self.move_marker(markers[key], data[key])
