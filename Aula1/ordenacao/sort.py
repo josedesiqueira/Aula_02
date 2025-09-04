@@ -60,8 +60,13 @@ class Sort(Scene):
         markers["j"] = self.draw_marker(RED, DOWN, 0.2)
         markers["min"] = self.draw_marker(GREEN, DOWN, 1)
         
+        last_i = 0
         while tape.selection_sort_step():
             data = tape.get_selection_data()
+            if data["i"] != last_i:
+                self.wait(1)
+                last_i = data["i"]
+            
             for index, number in enumerate(data["array"]):
                 self.play(
                     Transform(
