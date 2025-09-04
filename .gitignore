@@ -1,0 +1,45 @@
+# Manim output
+media/
+*.mp4
+*.mov
+*.gif
+*.png
+*.jpg
+*.jpeg
+*.log
+
+# Temporary render files
+**/__pycache__/
+**/*.py[cod]
+*.out
+*.aux
+*.log
+*.err
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter notebook checkpoints (if you experiment in notebooks)
+.ipynb_checkpoints/
+
+# IDE / editor settings
+.vscode/
+.idea/
+
+# macOS and Linux junk
+.DS_Store
+Thumbs.db
+.trash/
+
+# Python build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Coverage / testing
+.coverage
+*.coverage
+htmlcov/
