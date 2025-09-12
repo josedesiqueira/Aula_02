@@ -5,82 +5,89 @@ import sys
 class Sort(Scene):
     def draw_title(self, title):
         title = Text(title, font_size=28)
-        self.play(
-            Write(title),
-            run_time= 0.5)
+        self.play(Write(title), run_time=0.5)
         self.wait(0.5)
-        
-        self.play(
-            title.animate.to_corner(UL),
-            run_time = 0.5
-        )
+        self.play(title.animate.to_corner(UL), run_time=0.5)
         
     def draw_array(self, array):
-        
-
+        blank_cell = Square(side_length=self.cell_size)
+        self.cells.add(VGroup(blank_cell))  # index 0 = blank
         for number in array:
             box = Square(side_length=self.cell_size)
             number_element = Text(str(number), font_size=36).move_to(box.get_center())
             self.cells.add(VGroup(box, number_element))
-        blank_cell = Square(side_length=self.cell_size)
-        self.cells.add(VGroup(blank_cell))
         
         self.cells.arrange(RIGHT, buff=0).move_to(ORIGIN)
         
-        for cell in self.cells[:-1]:
-            self.play(Create(cell[0]), Write(cell[1]), run_time=0.25)
-        self.play(Create(self.cells[-1][0]), run_time=0.25)
+        for cell in self.cells:
+            if len(cell) == 2:
+                self.play(Create(cell[0]), Write(cell[1]), run_time=0.25)
+            else:
+                self.play(Create(cell[0]), run_time=0.25)
         
-    def draw_marker(self, color, position, distance):
-        marker = Triangle(
-            fill_color = color,
-            fill_opacity = 1,
-            stroke_width = 0).scale(0.2)
-        
-        marker.next_to(self.cells[0][0], position, buff=distance)
+    def draw_marker(self, target_cell, position="UP", side="LEFT"):
+        marker = Text("'", color=WHITE).scale(2)
+        vertical = 1 if position == "UP" else -1
+        horizontal = -1 if side == "LEFT" else 1
+        pos = [
+            target_cell.get_x() + horizontal * (self.cell_size / 2) - 0.2 * horizontal,
+            target_cell.get_y() + vertical * (self.cell_size / 2),
+            0,
+        ]
+        marker.move_to(pos)
         self.add(marker)
         return marker
     
     def move_marker(self, marker, index):
-        target_cell = self.cells[index][0]
-        target_center = target_cell.get_center()
-        current_pos = marker.get_center()
-        distance = target_center[0] - current_pos[0]
-        
-        self.play(
-            marker.animate.shift(
-                RIGHT * distance),
-                run_time = 0.4)
+        current_cell = round((marker.get_x() - self.cells[1][0].get_x()) / self.cell_size) + 1
+        distance = index - current_cell
+        self.play(marker.animate.shift(RIGHT * distance), run_time=0.4)
     
     def draw_changed_array(self, data):
         changed = []
-        for index, number in enumerate(data["array"]):
-                current_number = self.cells[index][1]
-                if current_number.text != str(number):
-                    new_text = Text(str(number), font_size=36).move_to(self.cells[index][0].get_center())
-                    changed.append(Transform(current_number, new_text))
-        self.play(*changed, run_time = 1)
+        for index, number in enumerate(data["array"], start=1):  # offset by 1
+            current_number = self.cells[index][1]
+            if current_number.text != str(number):
+                new_text = Text(str(number), font_size=36).move_to(self.cells[index][0].get_center())
+                changed.append(Transform(current_number, new_text))
+        if changed:
+            self.play(*changed, run_time=1)
         
     def animate_selection(self, array):
         tape = Tape(array)
-        
         markers = {}
-        markers["i"] = self.draw_marker(YELLOW, UP, 0.2).rotate(PI)
-        markers["j"] = self.draw_marker(RED, DOWN, 0.2)
-        markers["min"] = self.draw_marker(GREEN, DOWN, 1)
-        
-        last_i = 0
+        markers["i"] = self.draw_marker(self.cells[1][0], "UP", "LEFT").rotate(PI)
+        markers["j"] = self.draw_marker(self.cells[1][0], "DOWN", "RIGHT")
+        underline = None
+        last_i = 1
+        last_min = None
+        max_index = len(array)  # last number cell index
+
         while tape.selection_sort_step():
             data = tape.get_selection_data()
+            i_idx = min(data["i"] + 1, max_index)
+            j_idx = min(data["j"] + 1, max_index)
+            min_idx = min(data["min"] + 1, max_index)
             
-            if data["i"] != last_i: #i changed
-                last_i = data["i"]
-                
+            if i_idx != last_i:
+                last_i = i_idx
                 self.draw_changed_array(data)
+                
+            if min_idx != last_min and min_idx <= max_index:
+                target_number = self.cells[min_idx][1]
+                new_underline = Line(
+                    start=target_number.get_bottom() + LEFT * 0.3,
+                    end=target_number.get_bottom() + RIGHT * 0.3,
+                    color=GREEN
+                ).shift(DOWN * 0.05)
+                if underline:
+                    self.remove(underline)
+                self.play(Create(new_underline), run_time=0.3)
+                underline = new_underline
+                last_min = min_idx
                   
-            for key in ["i", "min", "j" ]:
-                if key in markers:
-                    self.move_marker(markers[key], data[key])
+            self.move_marker(markers["i"], i_idx)
+            self.move_marker(markers["j"], j_idx)
             
     def animate_insertion(self, array):
         pass
@@ -93,14 +100,11 @@ class Sort(Scene):
     
     def construct(self):
         algorithm = int(sys.argv[-1])
-        array = [5,2,7,1,3]
+        array = [5, 2, 7, 1, 3]
         self.cell_size = 1.0
         self.cells = VGroup()
-        
         title = "Inserção" if algorithm == 1 else "Seleção"
         self.draw_title(f"Ordenação por {title}")
-        
         self.draw_array(array)
         self.animate_sorting_algorithm(algorithm, array)
-
         self.wait(2)
