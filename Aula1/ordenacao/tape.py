@@ -11,13 +11,10 @@ class Tape:
         # Insertion sort state
         self.insertion_i = 1
         self.insertion_j = 0
-        self.key = None
-        self.inserting = False
         self.insertion_step = 0  # corresponds to pseudocode lines
+        self.sub_step = 0         # 0 = compare, 1 = swap/advance
 
-    # ---------------------------
-    # Selection Sort
-    # ---------------------------
+
     def selection_sort_step(self):
         size = len(self.tape)
         if self.selection_i >= size - 1:
@@ -58,41 +55,41 @@ class Tape:
             "line": self.selection_step
         }
 
-    # ---------------------------
-    # Insertion Sort
-    # ---------------------------
     def insertion_sort_step(self):
         size = len(self.tape)
         if self.insertion_i >= size:
-            return False
+            return False  # sorting finished
 
-        # Pick key
-        if not self.inserting:
-            self.key = self.tape[self.insertion_i]
-            self.insertion_j = self.insertion_i - 1
-            self.inserting = True
-            self.insertion_step = 1  # "chave ← A[i]"
+        # Handle sub-steps
+        if self.sub_step == 0:
+            # Compare j and j+1
+            if self.insertion_j >= 0 and self.tape[self.insertion_j] > self.tape[self.insertion_j + 1]:
+                self.insertion_step = 4  # "Se esquerda da mi > direita:"
+            else:
+                self.insertion_step = 4  # still highlight compare even if no swap
+            self.sub_step = 1
             return True
 
-        # Shift elements while greater than key
-        if self.insertion_j >= 0 and self.tape[self.insertion_j] > self.key:
-            self.tape[self.insertion_j + 1] = self.tape[self.insertion_j]
-            self.insertion_j -= 1
-            self.insertion_step = 4  # "A[j+1] ← A[j]"
+        elif self.sub_step == 1:
+            # Perform swap if necessary
+            if self.insertion_j >= 0 and self.tape[self.insertion_j] > self.tape[self.insertion_j + 1]:
+                self.tape[self.insertion_j], self.tape[self.insertion_j + 1] = \
+                    self.tape[self.insertion_j + 1], self.tape[self.insertion_j]
+                self.insertion_step = 5  # "Troque os números de lugar"
+                self.insertion_j -= 1
+            else:
+                # No swap, advance ms
+                self.insertion_i += 1
+                self.insertion_j = self.insertion_i - 1
+                self.insertion_step = 7  # "Avance ms"
+            self.sub_step = 0
             return True
 
-        # Place key
-        self.tape[self.insertion_j + 1] = self.key
-        self.insertion_i += 1
-        self.inserting = False
-        self.insertion_step = 6  # "A[j+1] ← chave"
-        return True
 
     def get_insertion_data(self):
         return {
-            "i": self.insertion_i,
-            "j": self.insertion_j,
-            "key": self.key,
+            "i": self.insertion_i - 1,
+            "j": max(0, self.insertion_j),
             "array": self.tape,
             "line": self.insertion_step
         }

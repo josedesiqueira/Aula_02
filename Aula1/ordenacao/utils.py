@@ -52,15 +52,36 @@ def move_marker(scene, marker, from_idx, to_idx, run_time=0.25):
     delta = to_cell.get_center() - from_cell.get_center()
     scene.play(marker.animate.shift(delta), run_time=run_time)
 
-def draw_changed_array(scene, data, run_time=0.8):
-    changed = []
+def draw_changed_array(scene, data, run_time=0.5):
+    old_number_anims = []
+    new_number_anims = []
+
     for idx, number in enumerate(data["array"]):
-        current_number = scene.cells[idx][1]
-        if current_number.text != str(number):
-            new_text = Text(str(number), font_size=36).move_to(scene.cells[idx][0].get_center())
-            changed.append(Transform(current_number, new_text))
-    if changed:
-        scene.play(*changed, run_time=run_time)
+        cell_square = scene.cells[idx][0]
+
+
+        current_number_mob = scene.cells[idx][1]
+        current_value = current_number_mob.text
+
+        if current_value != str(number):  # Different number → replace
+            # Fade out old
+            old_number_anims.append(FadeOut(current_number_mob))
+
+            # Create new number
+            new_number_mob = Text(str(number), font_size=36).move_to(cell_square.get_center())
+            scene.add(new_number_mob)
+            scene.cells[idx] = VGroup(cell_square, new_number_mob)
+            new_number_anims.append(FadeIn(new_number_mob))
+
+
+
+    # Play animations
+    if old_number_anims:
+        scene.play(*old_number_anims, run_time=run_time)
+    if new_number_anims:
+        scene.play(*new_number_anims, run_time=run_time)
+
+
 
 def draw_code(scene, lines):
     rendered_lines = []
