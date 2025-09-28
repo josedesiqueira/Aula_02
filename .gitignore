@@ -1,38 +1,66 @@
-# Python caches
+# Python caches / bytecode
 __pycache__/
+**/__pycache__/
 *.py[cod]
+**/*.py[cod]
+*$py.class
 *.pyo
 *.pyd
 *.so
+
+# Build / packaging
+build/
+dist/
 *.egg-info/
 .eggs/
 
-# Editor/IDE temporários
+# Coverage / testing
+.coverage
+*.coverage
+htmlcov/
+
+# Logs e saídas de execução
+*.log
+*.out
+*.err
+*.aux
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Arquivos temporários e backups
 *~
 .*.swp
 .*.swo
 *.bak
 *.tmp
-.vscode/
-.idea/
+
+# SO (macOS / Windows / lixo)
+.DS_Store
+Thumbs.db
+desktop.ini
+.trash/
 
 # Manim: saídas geradas
+media/
 media/videos/
 media/texts/
 **/partial_movie_files/
 
-# Arquivos de logs e runtime
-*.log
-*.out
-*.err
-
-# macOS / Windows
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Ambientes virtuais
-.venv/
-venv/
-ENV/
-env/
+# Arquivos de render comuns (caso sejam exportados na raiz)
+*.mp4
+*.mov
+*.gif
+*.png
+*.jpg
+*.jpeg

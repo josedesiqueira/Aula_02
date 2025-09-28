@@ -1,195 +1,164 @@
+# manimgl -l -f subtracao_definicao.py Subtracao_Definicao
 from manimlib import *
 import numpy as np
 import random
 
 
-# --- Corrected Manimlib Shake Animation ---
 def get_shake_animation(mobject, max_shake_distance=0.05, num_shakes=10):
-    """
-    Creates a sequence of rapid movements for a shake effect.
-    Uses Succession to ensure animations play one after another.
-    """
-    # Get the original starting position
     start_pos = mobject.get_center()
-
-    # Create a list of absolute positions for the object to jump to
     shake_positions = []
     for _ in range(num_shakes):
         dx = random.uniform(-max_shake_distance, max_shake_distance)
         dy = random.uniform(-max_shake_distance, max_shake_distance)
-        # Each shake position is relative to the original center
         shake_positions.append(start_pos + np.array([dx, dy, 0]))
 
-    # Create an animation for each jump
     animations = []
     for pos in shake_positions:
         animations.append(ApplyMethod(mobject.move_to, pos))
 
-    # Add the final animation to return to the start
     animations.append(ApplyMethod(mobject.move_to, start_pos))
     animations.append(FadeOut(mobject))
-
-    # Succession plays these animations one after another very quickly.
     return Succession(*animations, run_time=0.3, lag_ratio=1)
 
 
 class Subtracao_Definicao(Scene):
-
-    def grid(self):
-        SCENE_WIDTH = 14.222  # MUnits
-        SCENE_HEIGHT = 8  # MUnits
-        GRID_STEP = 0.5  # The spacing for the finer grid lines and labels
-
-        # 1. Set up camera based on configuration
-        self.camera.frame_width = SCENE_WIDTH
-        self.camera.frame_height = SCENE_HEIGHT
-
-        # 2. Define dynamic ranges based on scene dimensions
-        # The grid will extend from the center to the edges of the frame
-        x_axis_range = np.floor(SCENE_WIDTH / 2)
-        y_axis_range = np.floor(SCENE_HEIGHT / 2)
-
-        # 3. Define visual properties
-        grid_color = GREY
-        grid_stroke_width = 1.0
-        label_font_size = 12
-
-        # 4. Create the grid that adapts to the scene size
-        # This NumberPlane will act as our comprehensive grid
-        grid = NumberPlane(
-            x_range=(-x_axis_range, x_axis_range, GRID_STEP),
-            y_range=(-y_axis_range, y_axis_range, GRID_STEP),
-            #x_length=SCENE_WIDTH,
-            #y_length=SCENE_HEIGHT,
-            background_line_style={
-                "stroke_color": grid_color,
-                "stroke_width": grid_stroke_width,
-                "stroke_opacity": 0.5
-            },
-            faded_line_ratio=1,
-            axis_config={
-                "stroke_opacity": 1,
-                "stroke_width": 2,
-                "color": GREY,
-            }  # Hide default axes
-        )
-
-        # 5. Create dynamic labels for the grid
-        # The labels are generated based on the calculated ranges
-
-        # Create labels for the x-axis
-        x_labels = VGroup()
-        for i in np.arange(-x_axis_range, x_axis_range + GRID_STEP, GRID_STEP):
-            if i != 0:  # Avoid label at origin
-                x_labels.add(
-                    Text(str(i), font_size=label_font_size)
-                    .next_to(grid.c2p(i, 0), DOWN, buff=0.1)
-                )
-
-        # Create labels for the y-axis
-        y_labels = VGroup()
-        for i in np.arange(-y_axis_range, y_axis_range + GRID_STEP, GRID_STEP):
-            if i != 0:  # Avoid label at origin
-                y_labels.add(
-                    Text(str(i), font_size=label_font_size)
-                    .next_to(grid.c2p(0, i), LEFT, buff=0.1)
-                )
-
-        self.add(grid, x_labels, y_labels)
-
-    def definicoes(self) -> None:
-
-        # Create the Text objects without positioning them yet
-        self.subA0 = Text("subtracao(A, 0) = A", font_size=30)
-        self.sub0B = Text("subtracao(0, B) = B", font_size=30)
-        self.subAB = Text("subtracao(A, B) = subtracao(A - 1, B - 1)", font_size=30)
-
-        # Group the text objects in the desired vertical order
-        definitions_group = VGroup(self.subA0, self.sub0B, self.subAB)
-
-        # Arrange the items in the group vertically (DOWN),
-        # aligning them by their left edge.
-        # buff controls the spacing between them.
-        definitions_group.arrange(DOWN, aligned_edge=LEFT, buff=0.8)
-
-        # Now you can position the entire group wherever you want on the screen
-        definitions_group.move_to((-3, 1.5, 0))
-
-        # Add the entire group to the scene
-        self.play(Write(definitions_group))
-
-    def subtracao(self):
-
-        # 1. Create the text mobject and place it at the bottom of the screen
-        sub52 = Text("subtracao(5, 2)", font_size=48).move_to(DOWN * 3)
-
-        # 2. Animate the text appearing on screen (like being written)
-        self.play(Write(sub52))
-
-        # 3. Animate the text growing in size
-        self.play(sub52.animate.scale(1.5))
-        self.wait(0.5)
-
-        # 4. Animate the text shrinking back to its original size WHILE moving to its final destination
-        #    Manim handles animating multiple properties of the same object simultaneously like this.
-        self.play(
-            sub52.animate.scale(1/1.5).align_to(self.subAB, LEFT),
-        )
+    def construct(self):
+        definitions = self.create_definitions_display()
+        self.play(Write(definitions))
         self.wait(1)
 
-        # --- PROBE 1 ---
-        probe = sub52.copy()
-        # Use ApplyMethod to animate the next_to() call
-        self.play(ApplyMethod(probe.next_to, self.subA0, RIGHT, {"buff": 1.5}))
-        self.wait()
-
-        part_A = self.subA0.get_part_by_text("A")
-        part_5 = probe.get_part_by_text("5")
-
-        box_A = SurroundingRectangle(part_A, color=GREEN)
-        box_5 = SurroundingRectangle(part_5, color=GREEN)
-        self.play(ShowCreation(box_A), ShowCreation(box_5))
-        self.wait()
-
-        part_0 = self.subA0.get_part_by_text("0")
-        part_2 = probe.get_part_by_text("2")
-
-        new_box_A = SurroundingRectangle(part_0, color=RED)
-        new_box_5 = SurroundingRectangle(part_2, color=RED)
-        self.play(Transform(box_A, new_box_A), Transform(box_5, new_box_5))
-
-        self.remove(new_box_5)
-        self.play(get_shake_animation(box_5))
-        self.play(FadeOut(probe), FadeOut(new_box_5), FadeOut(box_A), FadeOut(box_5))
-        self.wait()
-
-        # --- PROBE 2 ---
-        probe = sub52.copy()
-        self.play(ApplyMethod(probe.next_to, self.sub0B, RIGHT, {"buff": 1.5}))
-        self.wait()
-
-        part_0B_arg1 = self.sub0B.get_part_by_text("0")
-        part_5_arg1 = probe.get_part_by_text("5")
-
-        box_0 = SurroundingRectangle(part_0B_arg1, color=RED)
-        box_5 = SurroundingRectangle(part_5_arg1, color=RED)
-        self.play(ShowCreation(box_0), ShowCreation(box_5))
-        self.play(get_shake_animation(box_5))
-        self.play(FadeOut(probe), FadeOut(box_0), FadeOut(box_5))
-        self.wait()
-
-        # --- PROBE 3 ---
-        probe = sub52.copy()
-        self.play(ApplyMethod(probe.next_to, self.subAB, RIGHT, {"buff": 1.5}))
-        self.wait()
-
-        success_box = SurroundingRectangle(self.subAB, color=YELLOW, buff=0.2)
-        self.play(ShowCreation(success_box))
-        self.play(FadeOut(probe))
-
-    def construct(self):
-        #self.grid()
-        self.definicoes()
-        self.wait(2)
-        self.subtracao()
+        self.animate_recursive_steps(definitions)
         self.wait(3)
+
+    def create_definitions_display(self):
+        """Creates and arranges the definition texts for subtraction."""
+        def1 = VGroup(
+            Text("(1)", font_size=30),
+            Text("subtracao(A, 0) = A", font_size=36)
+        ).arrange(RIGHT, buff=0.3)
+
+        def2 = VGroup(
+            Text("(2)", font_size=30),
+            Text("subtracao(0, B) = B", font_size=36)
+        ).arrange(RIGHT, buff=0.3)
+
+        def3 = VGroup(
+            Text("(3)", font_size=30),
+            Text("subtracao(A, B) = subtracao(A-1, B-1)", font_size=36)
+        ).arrange(RIGHT, buff=0.3)
+
+        definitions_group = VGroup(def1, def2, def3)
+        definitions_group.arrange(DOWN, aligned_edge=LEFT, buff=0.5)
+        definitions_group.to_edge(UP + LEFT, buff=1.0)
+
+        return definitions_group
+
+    def animate_recursive_steps(self, definitions):
+        """Animates the evaluation of subtracao(5, 2) with all refinements."""
+        a, b = 5, 2
+
+        calculation_line = VGroup()
+
+        current_expression = self.create_subtracao_expression(a, b)
+
+        # Position the calculation line below the center
+        current_expression.align_to(definitions, LEFT)
+        current_expression.shift(DOWN * 1.5)
+
+        calculation_line.add(current_expression)
+        self.play(Write(current_expression))
+        self.wait(1)
+
+        while b > 0:
+            probe = current_expression.copy()
+            probe.scale(36 / 34)
+            probe_target_pos = RIGHT * 5.0
+
+            # --- Probing animations ---
+            self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
+            self.play(ApplyMethod(probe.align_to, definitions[0], UP))
+            box_def = SurroundingRectangle(definitions[0][1].get_part_by_text("0"), color=RED)
+            box_probe = SurroundingRectangle(probe.get_part_by_text(str(b)), color=RED)
+            self.play(ShowCreation(box_def), ShowCreation(box_probe))
+            self.play(get_shake_animation(box_probe.copy()))
+            self.play(FadeOut(box_def), FadeOut(box_probe))
+            self.play(ApplyMethod(probe.align_to, definitions[1], UP))
+            box_def = SurroundingRectangle(definitions[1][1].get_part_by_text("0"), color=RED)
+            box_probe = SurroundingRectangle(probe.get_part_by_text(str(a)), color=RED)
+            self.play(ShowCreation(box_def), ShowCreation(box_probe))
+            self.play(get_shake_animation(box_probe.copy()))
+            self.play(FadeOut(box_def), FadeOut(box_probe))
+            self.play(ApplyMethod(probe.align_to, definitions[2], UP))
+
+            # --- Rule 3 Success ---
+            lhs_rule3 = definitions[2][1].get_part_by_text("subtracao(A, B)")
+            success_box = SurroundingRectangle(lhs_rule3, color=YELLOW, buff=0.1)
+            self.play(ShowCreation(success_box))
+            self.wait(0.5)
+            self.play(FadeOut(probe))
+
+            # --- Explicit substitution animation ---
+            lhs_copy = current_expression.copy().scale(36 / 34)
+            lhs_copy.next_to(lhs_rule3, DOWN, buff=0.3)
+            self.play(Write(lhs_copy))
+            self.wait(0.5)
+
+            rhs_rule3 = definitions[2][1].get_part_by_text("subtracao(A-1, B-1)")
+            temp_equals = Text("=", font_size=36).next_to(lhs_copy, RIGHT, buff=0.2)
+            intermediate_expr = Text(f"subtracao({a}-1, {b}-1)", font_size=36, color=YELLOW)
+            intermediate_expr.next_to(temp_equals, RIGHT, buff=0.2)
+            self.play(Write(temp_equals))
+            self.play(Write(intermediate_expr))
+            self.wait(1)
+
+            self.play(FadeOut(success_box))
+
+            temp_substitution_group = VGroup(lhs_copy, temp_equals, intermediate_expr)
+
+            # --- Add elements to the main calculation line ---
+            equals_sign = Text("=").next_to(current_expression, RIGHT, buff=0.3)
+            rule_num = Text("(3)", font_size=25, color=YELLOW).next_to(equals_sign, UP, buff=0.05)
+            self.play(Write(equals_sign))
+            self.play(Write(rule_num))
+
+            # Update values for subtraction
+            a -= 1
+            b -= 1
+
+            next_expression = self.create_subtracao_expression(a, b).next_to(equals_sign, RIGHT, buff=0.3)
+
+            self.play(Transform(temp_substitution_group, next_expression))
+            self.remove(temp_substitution_group)
+            self.add(next_expression)
+
+            calculation_line.add(equals_sign, rule_num, next_expression)
+            current_expression = next_expression
+            self.wait(1)
+
+        # --- Base Case Step ---
+        probe = current_expression.copy()
+        probe.scale(36 / 34)
+        probe_target_pos = RIGHT * 5.0
+        self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
+        self.play(ApplyMethod(probe.align_to, definitions[0], UP))
+        success_box = SurroundingRectangle(definitions[0], color=YELLOW, buff=0.1)
+        self.play(ShowCreation(success_box))
+        self.wait(0.5)
+        self.play(FadeOut(probe), FadeOut(success_box))
+
+        equals_sign = Text("=").next_to(current_expression, RIGHT, buff=0.3)
+        rule_num = Text("(1)", font_size=25, color=YELLOW).next_to(equals_sign, UP, buff=0.05)
+        final_result = Text(str(a), font_size=34).next_to(equals_sign, RIGHT, buff=0.3)
+        self.play(Write(equals_sign))
+        self.play(Write(rule_num))
+        self.play(Write(final_result))
+        self.wait(1)
+
+        calculation_line.add(equals_sign, rule_num, final_result)
+        final_box = SurroundingRectangle(calculation_line, color=GREEN, buff=0.2)
+        self.play(ShowCreation(final_box))
+
+    def create_subtracao_expression(self, a, b, font_size=34):
+        """Creates a single Text mobject for expressions like "subtracao(a, b)"."""
+        expression = Text(f"subtracao({a}, {b})", font_size=font_size)
+        return expression
