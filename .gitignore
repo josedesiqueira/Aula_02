@@ -1,0 +1,38 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+
+# Editor/IDE temporários
+*~
+.*.swp
+.*.swo
+*.bak
+*.tmp
+.vscode/
+.idea/
+
+# Manim: saídas geradas
+media/videos/
+media/texts/
+**/partial_movie_files/
+
+# Arquivos de logs e runtime
+*.log
+*.out
+*.err
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+env/
