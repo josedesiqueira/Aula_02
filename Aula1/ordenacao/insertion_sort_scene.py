@@ -14,18 +14,16 @@ class InsertionSortScene(Scene):
             "Coloque uma ms à direita do primeiro número",
             "Enquanto houver número à direita da ms:",
             "\tCrie mi em ms",
-            "\tEnquanto há nº à esquerda de mi:",
+            "\tEnquanto tem nº à esquerda de mi:",
             "\t\tSe nº à esquerda de mi>direita:",        
             "\t\t\tTroque os números de lugar",                             
             "\t\tVolte mi uma posição",                                     
             "\tAvance ms"   
         ]
 
-        # Setup
         code = setup_scene(self, numbers, "Inserção", code_lines)
         self.persistent_lines = set()
 
-        # Draw markers
         markers = {}
         marker_positions = {}
         highlight_line(self, code, 0)
@@ -37,33 +35,32 @@ class InsertionSortScene(Scene):
         marker_positions["ms"] = 0
         marker_positions["mi"] = 0
 
-        # Sorting loop
         while tape.insertion_sort_step():
             data = tape.get_insertion_data()
             
-            if data["line"] == 4 or data["line"] == 5:
+            if data["line"] == 4 or data["line"] == 5 or data["line"] == 6:
                 self.persistent_lines.add(3)
             else:
                 self.persistent_lines.remove(3)
-            
-            # Highlight the current line
-            highlight_line(self, code, data["line"])
+            if data["line"] != 7:
+                highlight_line(self, code, data["line"])
 
-            # If comparing, show comparison animation
             if data["line"] == 4:
                 j = data["j"]
                 show_comparison(self, int(self.cells[j][1].get_text()), int(self.cells[j+1][1].get_text()), op=">")
                 
-
-
-            # Update array to match tape state
+            if int(self.cells[j][1].get_text()) > int(self.cells[j+1][1].get_text()) and data["line"] == 7:
+                highlight_line(self, code, 5)
+                
             draw_changed_array(self, data, run_time=0.4)
 
-            # Move markers
+            if data["line"] == 7:
+                highlight_line(self, code, 7)
             move_marker(self, markers["ms"], marker_positions["ms"], data["i"])
+            if data["line"] == 5:
+                highlight_line(self, code, 6)
             move_marker(self, markers["mi"], marker_positions["mi"], data["j"])
             marker_positions["ms"] = data["i"]
             marker_positions["mi"] = data["j"]
 
-        # Finalize scene
         finalize_scene(self)
