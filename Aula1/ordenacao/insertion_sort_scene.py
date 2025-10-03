@@ -6,7 +6,7 @@ from tape import Tape
 class InsertionSortScene(Scene):
     def construct(self):
         # Initial data
-        numbers = [5, 2, 4, 6, 1, 3]
+        numbers = [5, 2, 7, 1, 3]
         self.cell_size = 1.0
         tape = Tape(numbers)
 
