@@ -4,7 +4,7 @@ class Tape:
 
         # Selection sort state
         self.selection_i = 0
-        self.selection_j = 0
+        self.selection_j = 1
         self.selection_min = 0
         self.selection_step = 0  # corresponds to pseudocode lines
 
@@ -20,12 +20,6 @@ class Tape:
         if self.selection_i >= size - 1:
             return False
 
-        # Start new outer loop
-        if self.selection_j <= self.selection_i:
-            self.selection_j = self.selection_i
-            self.selection_min = self.selection_i
-
-        # Search for minimum
         if self.selection_j < size:
             self.selection_step = 3  # "Procurar menor à direita de mi"
             current_value = self.tape[self.selection_j]
@@ -35,14 +29,13 @@ class Tape:
             self.selection_j += 1
             return True
 
-        # Swap after scanning
         self.selection_step = 4  # "Trocar menor com número à direita de ms"
         self.tape[self.selection_i], self.tape[self.selection_min] = \
             self.tape[self.selection_min], self.tape[self.selection_i]
 
         # Move to next outer loop
         self.selection_i += 1
-        self.selection_j = self.selection_i
+        self.selection_j = self.selection_i+1
         self.selection_min = self.selection_i
         return True
 
@@ -66,7 +59,7 @@ class Tape:
             if self.insertion_j >= 0 and self.tape[self.insertion_j] > self.tape[self.insertion_j + 1]:
                 self.insertion_step = 4  # "Se esquerda da mi > direita:"
             else:
-                self.insertion_step = 4  # still highlight compare even if no swap
+                self.insertion_step = 4
             self.sub_step = 1
             return True
 
@@ -76,9 +69,11 @@ class Tape:
                 self.tape[self.insertion_j], self.tape[self.insertion_j + 1] = \
                     self.tape[self.insertion_j + 1], self.tape[self.insertion_j]
                 self.insertion_step = 5  # "Troque os números de lugar"
-                self.insertion_j -= 1
             else:
-                # No swap, advance ms
+                self.insertion_step = 6  # "Volte mi"
+                
+            self.insertion_j -= 1
+            if self.insertion_j < 0:
                 self.insertion_i += 1
                 self.insertion_j = self.insertion_i - 1
                 self.insertion_step = 7  # "Avance ms"
@@ -88,8 +83,8 @@ class Tape:
 
     def get_insertion_data(self):
         return {
-            "i": self.insertion_i - 1,
-            "j": max(0, self.insertion_j),
+            "i": self.insertion_i-1,
+            "j": self.insertion_j,
             "array": self.tape,
             "line": self.insertion_step
         }

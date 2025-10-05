@@ -52,36 +52,32 @@ def move_marker(scene, marker, from_idx, to_idx, run_time=0.25):
     delta = to_cell.get_center() - from_cell.get_center()
     scene.play(marker.animate.shift(delta), run_time=run_time)
 
-def draw_changed_array(scene, data, run_time=0.5):
-    old_number_anims = []
-    new_number_anims = []
+def draw_changed_array(scene, data, run_time=0.6):
+    old_array = [cell[1].text for cell in scene.cells[:-1]]
+    new_array = [str(num) for num in data["array"]]
 
-    for idx, number in enumerate(data["array"]):
-        cell_square = scene.cells[idx][0]
+    swapped = [i for i in range(len(old_array)) if old_array[i] != new_array[i]]
 
+    if len(swapped) == 2:
+        i, j = swapped
+        mob_i = scene.cells[i][1]
+        mob_j = scene.cells[j][1]
 
-        current_number_mob = scene.cells[idx][1]
-        current_value = current_number_mob.text
+        pos_i = scene.cells[i][0].get_center()
+        pos_j = scene.cells[j][0].get_center()
+        pos_empty = scene.cells[-1][0].get_center()
 
-        if current_value != str(number):  # Different number → replace
-            # Fade out old
-            old_number_anims.append(FadeOut(current_number_mob))
+        #move i -> empty
+        scene.play(mob_i.animate.move_to(pos_empty), run_time=run_time)
+        scene.wait(run_time)
+        
+        #move j -> i
+        scene.play(mob_j.animate.move_to(pos_i), run_time=run_time)
+        scene.wait(run_time)
+        #move i -> j
+        scene.play(mob_i.animate.move_to(pos_j), run_time=run_time)
 
-            # Create new number
-            new_number_mob = Text(str(number), font_size=36).move_to(cell_square.get_center())
-            scene.add(new_number_mob)
-            scene.cells[idx] = VGroup(cell_square, new_number_mob)
-            new_number_anims.append(FadeIn(new_number_mob))
-
-
-
-    # Play animations
-    if old_number_anims:
-        scene.play(*old_number_anims, run_time=run_time)
-    if new_number_anims:
-        scene.play(*new_number_anims, run_time=run_time)
-
-
+        scene.cells[i][1], scene.cells[j][1] = mob_j, mob_i
 
 def draw_code(scene, lines):
     rendered_lines = []
