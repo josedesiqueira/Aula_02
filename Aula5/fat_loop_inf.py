@@ -21,10 +21,8 @@ class FatorialLoop(MovingCameraScene):
                 self.play(Write(texto_chamada), self.camera.frame.animate.move_to(textos[i - 1]),
                           run_time=(1 - (i - 2) * 0.08 if 1 - (i - 2) * 0.08 > 0 else 0.15))  # Câmera descendo, acelerando
             else:
-                self.play(Write(texto_chamada), run_time=(1 - i * 0.02 if 1 - i * 0.02 > 0 else 0.15))
+                self.play(Write(texto_chamada), run_time=(1 - i * 0.02 if 1 - i * 0.02 > 0 else 0.06))
             n -= 1
             posicao = texto_chamada[4].get_center() + DOWN * 0.5 + RIGHT * 1.45
-            #posicao += RIGHT * 2.525 + DOWN * 0.5  # Movimento diagonal
-
 
         self.wait(2)
