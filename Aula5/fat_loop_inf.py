@@ -14,7 +14,7 @@ class FatorialLoop(MovingCameraScene):
         # Cria as chamadas recursivas uma por uma, usando Write, e câmera descendo cada vez mais rápido
         textos = []
         for i in range(20):  # Limitar a 20 para evitar loop infinito na animação
-            texto_chamada = MathTex(f"Fat({n})",  "=",  f"{n}", "\cdot", f"Fat({n-1})",
+            texto_chamada = MathTex(f"fat({n})",  "=",  f"{n}", "\cdot", f"fat({n-1})",
                                     font_size=40).move_to(posicao)
             textos.append(texto_chamada)
             if i > 2:
