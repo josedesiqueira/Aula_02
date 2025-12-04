@@ -27,7 +27,6 @@ resolve_manim() {
         return
     fi
 
-    # 4) No manim found → error
     echo "ERROR: Could not find manim or manimce in PATH or ../.venv/" >&2
     exit 1
 }
@@ -37,7 +36,6 @@ MANIM_CMD="$(resolve_manim)"
 echo "Rendering all *_scene.py files"
 echo
 
-# Loop recursively through all files ending in _scene.py
 find "$SCRIPT_DIR" -type f -name "*_scene.py" | while read -r FILE; do
     echo "Rendering: $FILE"
     "$MANIM_CMD" "$FILE" "$@" || echo "ERROR rendering $FILE"
