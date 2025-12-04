@@ -25,3 +25,14 @@ Pra quem usa windows, basta dar o comando WSL que vem com o ubuntu
 e depois instalar esses pacotes do pangocairo e dar pip install manim.
 
 ![Manim funcionando](tutorial_manim/Manim-instalado-e-funcionando-por-Hélio-Victor.jpg)
+
+# Renderizar videos
+
+Para renderizar todos os videos execute o script ``videos/render_all.sh``.
+Para deletar todos os arquivos de videos execute o script ``videos/clear_all.sh``.
+
+Os scripts são arquivos bash e para executar cada um é necessário realizar:
+```bash
+chmod +x 'script_name'.sh
+./'script_name'.sh
+```
