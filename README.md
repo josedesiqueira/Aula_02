@@ -24,4 +24,4 @@ Depois disso instalado, basta dar pip install manim e tudo funciona.
 Pra quem usa windows, basta dar o comando WSL que vem com o ubuntu
 e depois instalar esses pacotes do pangocairo e dar pip install manim.
 
-![Manim funcionando](Manim-instalado-e-funcionando-por-Hélio-Victor.jpg)
+![Manim funcionando](tutorial_manim/Manim-instalado-e-funcionando-por-Hélio-Victor.jpg)
