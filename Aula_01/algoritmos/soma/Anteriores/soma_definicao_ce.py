@@ -1,5 +1,6 @@
-# manimgl -l -f subtracao_definicao.py Subtracao_Definicao
-from manimlib import *
+# manim -pqh soma_definicao_ce.py Soma_Definicao
+
+from manim import *
 import numpy as np
 import random
 
@@ -14,14 +15,14 @@ def get_shake_animation(mobject, max_shake_distance=0.05, num_shakes=10):
 
     animations = []
     for pos in shake_positions:
-        animations.append(ApplyMethod(mobject.move_to, pos))
+        animations.append(mobject.animate.move_to(pos))
 
-    animations.append(ApplyMethod(mobject.move_to, start_pos))
+    animations.append(mobject.animate.move_to(start_pos))
     animations.append(FadeOut(mobject))
     return Succession(*animations, run_time=0.3, lag_ratio=1)
 
 
-class Subtracao_Definicao(Scene):
+class Soma_Definicao(Scene):
     def construct(self):
         definitions = self.create_definitions_display()
         self.play(Write(definitions))
@@ -31,20 +32,20 @@ class Subtracao_Definicao(Scene):
         self.wait(3)
 
     def create_definitions_display(self):
-        """Creates and arranges the definition texts for subtraction."""
+        """Creates and arranges the definition texts for addition."""
         def1 = VGroup(
             Text("(1)", font_size=30),
-            Text("subtracao(A, 0) = A", font_size=36)
+            Text("soma(A, 0) = A", font_size=36)
         ).arrange(RIGHT, buff=0.3)
 
         def2 = VGroup(
             Text("(2)", font_size=30),
-            Text("subtracao(0, B) = B", font_size=36)
+            Text("soma(0, B) = B", font_size=36)
         ).arrange(RIGHT, buff=0.3)
 
         def3 = VGroup(
             Text("(3)", font_size=30),
-            Text("subtracao(A, B) = subtracao(A-1, B-1)", font_size=36)
+            Text("soma(A, B) = soma(A+1, B-1)", font_size=36)
         ).arrange(RIGHT, buff=0.3)
 
         definitions_group = VGroup(def1, def2, def3)
@@ -54,12 +55,12 @@ class Subtracao_Definicao(Scene):
         return definitions_group
 
     def animate_recursive_steps(self, definitions):
-        """Animates the evaluation of subtracao(5, 2) with all refinements."""
-        a, b = 5, 2
+        """Animates the evaluation of soma(4, 3) with the final layout."""
+        a, b = 4, 3
 
         calculation_line = VGroup()
 
-        current_expression = self.create_subtracao_expression(a, b)
+        current_expression = self.create_soma_expression(a, b)
 
         # Position the calculation line below the center
         current_expression.align_to(definitions, LEFT)
@@ -75,37 +76,35 @@ class Subtracao_Definicao(Scene):
             probe_target_pos = RIGHT * 5.0
 
             # --- Probing animations ---
-            self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
-            self.play(ApplyMethod(probe.align_to, definitions[0], UP))
-            box_def = SurroundingRectangle(definitions[0][1].get_part_by_text("0"), color=RED)
-            box_probe = SurroundingRectangle(probe.get_part_by_text(str(b)), color=RED)
-            self.play(ShowCreation(box_def), ShowCreation(box_probe))
+            self.play(probe.animate.move_to(probe_target_pos, UP))
+            self.play(probe.animate.align_to(definitions[0], UP))
+            box_def = SurroundingRectangle(definitions[0][1], color=RED)
+            box_probe = SurroundingRectangle(probe, color=RED)
+            self.play(Create(box_def), Create(box_probe))
             self.play(get_shake_animation(box_probe.copy()))
             self.play(FadeOut(box_def), FadeOut(box_probe))
-            self.play(ApplyMethod(probe.align_to, definitions[1], UP))
-            box_def = SurroundingRectangle(definitions[1][1].get_part_by_text("0"), color=RED)
-            box_probe = SurroundingRectangle(probe.get_part_by_text(str(a)), color=RED)
-            self.play(ShowCreation(box_def), ShowCreation(box_probe))
+            self.play(probe.animate.align_to(definitions[1], UP))
+            box_def = SurroundingRectangle(definitions[1][1], color=RED)
+            box_probe = SurroundingRectangle(probe, color=RED)
+            self.play(Create(box_def), Create(box_probe))
             self.play(get_shake_animation(box_probe.copy()))
             self.play(FadeOut(box_def), FadeOut(box_probe))
-            self.play(ApplyMethod(probe.align_to, definitions[2], UP))
+            self.play(probe.animate.align_to(definitions[2], UP))
 
             # --- Rule 3 Success ---
-            lhs_rule3 = definitions[2][1].get_part_by_text("subtracao(A, B)")
-            success_box = SurroundingRectangle(lhs_rule3, color=YELLOW, buff=0.1)
-            self.play(ShowCreation(success_box))
+            success_box = SurroundingRectangle(definitions[2][1], color=YELLOW, buff=0.1)
+            self.play(Create(success_box))
             self.wait(0.5)
             self.play(FadeOut(probe))
 
             # --- Explicit substitution animation ---
             lhs_copy = current_expression.copy().scale(36 / 34)
-            lhs_copy.next_to(lhs_rule3, DOWN, buff=0.3)
+            lhs_copy.next_to(definitions[2][1], DOWN, buff=0.3)
             self.play(Write(lhs_copy))
             self.wait(0.5)
 
-            rhs_rule3 = definitions[2][1].get_part_by_text("subtracao(A-1, B-1)")
             temp_equals = Text("=", font_size=36).next_to(lhs_copy, RIGHT, buff=0.2)
-            intermediate_expr = Text(f"subtracao({a}-1, {b}-1)", font_size=36, color=YELLOW)
+            intermediate_expr = Text(f"soma({a}+1, {b}-1)", font_size=36, color=YELLOW)
             intermediate_expr.next_to(temp_equals, RIGHT, buff=0.2)
             self.play(Write(temp_equals))
             self.play(Write(intermediate_expr))
@@ -121,11 +120,10 @@ class Subtracao_Definicao(Scene):
             self.play(Write(equals_sign))
             self.play(Write(rule_num))
 
-            # Update values for subtraction
-            a -= 1
+            a += 1
             b -= 1
 
-            next_expression = self.create_subtracao_expression(a, b).next_to(equals_sign, RIGHT, buff=0.3)
+            next_expression = self.create_soma_expression(a, b).next_to(equals_sign, RIGHT, buff=0.3)
 
             self.play(Transform(temp_substitution_group, next_expression))
             self.remove(temp_substitution_group)
@@ -139,10 +137,10 @@ class Subtracao_Definicao(Scene):
         probe = current_expression.copy()
         probe.scale(36 / 34)
         probe_target_pos = RIGHT * 5.0
-        self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
-        self.play(ApplyMethod(probe.align_to, definitions[0], UP))
+        self.play(probe.animate.move_to(probe_target_pos, UP))
+        self.play(probe.animate.align_to(definitions[0], UP))
         success_box = SurroundingRectangle(definitions[0], color=YELLOW, buff=0.1)
-        self.play(ShowCreation(success_box))
+        self.play(Create(success_box))
         self.wait(0.5)
         self.play(FadeOut(probe), FadeOut(success_box))
 
@@ -156,9 +154,9 @@ class Subtracao_Definicao(Scene):
 
         calculation_line.add(equals_sign, rule_num, final_result)
         final_box = SurroundingRectangle(calculation_line, color=GREEN, buff=0.2)
-        self.play(ShowCreation(final_box))
+        self.play(Create(final_box))
 
-    def create_subtracao_expression(self, a, b, font_size=34):
-        """Creates a single Text mobject for expressions like "subtracao(a, b)"."""
-        expression = Text(f"subtracao({a}, {b})", font_size=font_size)
+    def create_soma_expression(self, a, b, font_size=34):
+        """Creates a single Text mobject for expressions like "soma(a, b)"."""
+        expression = Text(f"soma({a}, {b})", font_size=font_size)
         return expression

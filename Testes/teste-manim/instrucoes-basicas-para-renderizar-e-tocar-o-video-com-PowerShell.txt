@@ -1,0 +1,7 @@
+Para renderizar o arquivo main.py com o código Manim na janela do PowerShell:
+
+(manimCE) PS C:\Users\Jose-de-Siqueira\Dropbox\DCC\Cursos\Python\IPC_EAD\Desenvolvimento\Animacoes-do-Manim\teste-manim> & "C:\Program Files\VideoLAN\VLC\vlc.exe" ".\media\videos\main\480p15\DefaultTemplate.mp4" "--play-and-exit"
+
+Para rodar o vlc na janela do PowerShell:
+
+(manimCE) PS C:\Users\Jose-de-Siqueira\Dropbox\DCC\Cursos\Python\IPC_EAD\Desenvolvimento\Animacoes-do-Manim\teste-manim> & "C:\Program Files\VideoLAN\VLC\vlc.exe" ".\media\videos\main\480p15\DefaultTemplate.mp4" "--play-and-exit"

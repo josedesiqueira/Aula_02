@@ -27,11 +27,15 @@ e depois instalar esses pacotes do pangocairo e dar pip install manim.
 ![Manim funcionando](tutorial_manim/Manim-instalado-e-funcionando-por-Hélio-Victor.jpg)
 
 # Renderizar videos
+Inicialmente, crie ou ative o ambiente virtual para executar o manim (no meu caso, chamei o ambiente virtual (venv, de virtual environment) de manim-venv. O manim-venv é um diretório com as biliotecas necessárias para rodar o manim no venv criado, além do comando manim para renderizar os vídeos a partir dos scripts. Teste se o manim foi ativado com o script testa-comando-manim.sh
 
-Para renderizar todos os videos execute o script ``videos/render_all.sh``.
+Para renderizar apenas um arquivo de vídeo (uma cena), utilize o comando:
+python -m manim render soma_definicao_scene.py Soma_Definicao -pqh
+
+Para renderizar todos os videos no diretório execute o script ``videos/render_all.sh``.
 Para deletar todos os arquivos de videos execute o script ``videos/clear_all.sh``.
 
-Os scripts são arquivos bash e para executar cada um é necessário realizar:
+Os scripts são arquivos bash e, para executar cada um, é necessário realizar:
 ```bash
 chmod +x 'script_name'.sh
 ./'script_name'.sh

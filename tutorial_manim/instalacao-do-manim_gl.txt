@@ -1,0 +1,6 @@
+$ python3 -m venv ~/manimgl-venv
+$ source ~/manimgl-venv/bin/activate
+
+
+$ python3 -m venv manim-venv
+$ source manim-venv/bin/activate

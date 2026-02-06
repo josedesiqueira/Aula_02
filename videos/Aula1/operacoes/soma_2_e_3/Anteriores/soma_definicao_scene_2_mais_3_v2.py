@@ -1,4 +1,4 @@
-from manimlib import *
+from manim import *
 import numpy as np
 import random
 
@@ -13,11 +13,16 @@ def get_shake_animation(mobject, max_shake_distance=0.05, num_shakes=10):
 
     animations = []
     for pos in shake_positions:
-        animations.append(ApplyMethod(mobject.move_to, pos))
+        # Alteração: ApplyMethod(mobject.move_to, pos) -> mobject.animate.move_to(pos)
+        animations.append(mobject.animate.move_to(pos))
 
-    animations.append(ApplyMethod(mobject.move_to, start_pos))
+    # Alteração: ApplyMethod(mobject.move_to, start_pos) -> mobject.animate.move_to(start_pos)
+    animations.append(mobject.animate.move_to(start_pos))
     animations.append(FadeOut(mobject))
-    return Succession(*animations, run_time=0.3, lag_ratio=1)
+
+    # Alteração: Removido run_time=0.3 de Succession.
+    # Ele será adicionado na chamada self.play()
+    return Succession(*animations, lag_ratio=1)
 
 
 class Soma_Definicao(Scene):
@@ -54,8 +59,8 @@ class Soma_Definicao(Scene):
 
     def animate_recursive_steps(self, definitions):
         """Animates the evaluation of soma(4, 3) with the final layout."""
-        a, b = 4, 3
-
+        #a, b = 4, 3 #???
+        a, b = 2,3
         calculation_line = VGroup()
 
         current_expression = self.create_soma_expression(a, b)
@@ -76,25 +81,43 @@ class Soma_Definicao(Scene):
             probe_target_pos = RIGHT * 5.0
 
             # --- Probing animations ---
-            self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
-            self.play(ApplyMethod(probe.align_to, definitions[0], UP))
-            box_def = SurroundingRectangle(definitions[0][1].get_part_by_text("0"), color=RED)
-            box_probe = SurroundingRectangle(probe.get_part_by_text(str(b)), color=RED)
-            self.play(ShowCreation(box_def), ShowCreation(box_probe))
-            self.play(get_shake_animation(box_probe.copy()))
+            # Alteração: ApplyMethod(probe.move_to, ...) -> probe.animate.move_to(...)
+            # E adicionado 'aligned_edge=UP'
+            # CORREÇÃO v0.19.1: Removido aligned_edge=UP (não suportado em animate.move_to)
+            self.play(probe.animate.move_to(probe_target_pos))
+            # Alteração: ApplyMethod(probe.align_to, ...) -> probe.animate.align_to(...)
+            self.play(probe.animate.align_to(definitions[0], UP))
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído por seleção direta de caractere
+            box_def = SurroundingRectangle(definitions[0][1][9:10], color=RED)  # caractere "0"
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído - usar o texto completo do probe
+            box_probe = SurroundingRectangle(probe, color=RED)
+            # Alteração: ShowCreation -> Create
+            self.play(Create(box_def), Create(box_probe))
+            # Alteração: Adicionado run_time=0.3 à chamada play
+            self.play(get_shake_animation(box_probe.copy()), run_time=0.3)
             self.play(FadeOut(box_def), FadeOut(box_probe))
-            self.play(ApplyMethod(probe.align_to, definitions[1], UP))
-            box_def = SurroundingRectangle(definitions[1][1].get_part_by_text("0"), color=RED)
-            box_probe = SurroundingRectangle(probe.get_part_by_text(str(a)), color=RED)
-            self.play(ShowCreation(box_def), ShowCreation(box_probe))
-            self.play(get_shake_animation(box_probe.copy()))
+
+            # Alteração: ApplyMethod -> .animate
+            self.play(probe.animate.align_to(definitions[1], UP))
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído por seleção direta de caractere
+            box_def = SurroundingRectangle(definitions[1][1][9:10], color=RED)  # caractere "0"
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído - usar o texto completo do probe
+            box_probe = SurroundingRectangle(probe, color=RED)
+            # Alteração: ShowCreation -> Create
+            self.play(Create(box_def), Create(box_probe))
+            # Alteração: Adicionado run_time=0.3 à chamada play
+            self.play(get_shake_animation(box_probe.copy()), run_time=0.3)
             self.play(FadeOut(box_def), FadeOut(box_probe))
-            self.play(ApplyMethod(probe.align_to, definitions[2], UP))
+
+            # Alteração: ApplyMethod -> .animate
+            self.play(probe.animate.align_to(definitions[2], UP))
 
             # --- Rule 3 Success ---
-            lhs_rule3 = definitions[2][1].get_part_by_text("soma(A, B)")
-            success_box = SurroundingRectangle(lhs_rule3, color=YELLOW, buff=0.1)
-            self.play(ShowCreation(success_box))
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído por seleção de substring
+            lhs_rule3 = definitions[2][1][0:10]  # "soma(A, B)"
+            success_box = SurroundingRectangle(lhs_rule3, color=GREEN, buff=0.1)
+            # Alteração: ShowCreation -> Create
+            self.play(Create(success_box))
             self.wait(0.5)
             self.play(FadeOut(probe))
 
@@ -104,9 +127,10 @@ class Soma_Definicao(Scene):
             self.play(Write(lhs_copy))
             self.wait(0.5)
 
-            rhs_rule3 = definitions[2][1].get_part_by_text("soma(A+1, B-1)")
+            # CORREÇÃO v0.19.1: get_part_by_text() substituído por seleção de substring
+            rhs_rule3 = definitions[2][1][13:27]  # "soma(A+1, B-1)"
             temp_equals = Text("=", font_size=36).next_to(lhs_copy, RIGHT, buff=0.2)
-            intermediate_expr = Text(f"soma({a}+1, {b}-1)", font_size=36, color=YELLOW)
+            intermediate_expr = Text(f"soma({a}+1, {b}-1)", font_size=36, color=GREEN)
             intermediate_expr.next_to(temp_equals, RIGHT, buff=0.2)
             self.play(Write(temp_equals))
             self.play(Write(intermediate_expr))
@@ -118,7 +142,7 @@ class Soma_Definicao(Scene):
 
             # --- Add elements to the main calculation line ---
             equals_sign = Text("=").next_to(current_expression, RIGHT, buff=0.3)
-            rule_num = Text("(3)", font_size=25, color=YELLOW).next_to(equals_sign, UP, buff=0.05)
+            rule_num = Text("(3)", font_size=25, color=GREEN).next_to(equals_sign, UP, buff=0.05)
             self.play(Write(equals_sign))
             self.play(Write(rule_num))
 
@@ -139,15 +163,19 @@ class Soma_Definicao(Scene):
         probe = current_expression.copy()
         probe.scale(36 / 34)
         probe_target_pos = RIGHT * 5.0
-        self.play(ApplyMethod(probe.move_to, probe_target_pos, UP))
-        self.play(ApplyMethod(probe.align_to, definitions[0], UP))
-        success_box = SurroundingRectangle(definitions[0], color=YELLOW, buff=0.1)
-        self.play(ShowCreation(success_box))
+        # Alteração: ApplyMethod -> .animate e 'aligned_edge=UP'
+        # CORREÇÃO v0.19.1: Removido aligned_edge=UP (não suportado em animate.move_to)
+        self.play(probe.animate.move_to(probe_target_pos))
+        # Alteração: ApplyMethod -> .animate
+        self.play(probe.animate.align_to(definitions[0], UP))
+        success_box = SurroundingRectangle(definitions[0], color=GREEN, buff=0.1)
+        # Alteração: ShowCreation -> Create
+        self.play(Create(success_box))
         self.wait(0.5)
         self.play(FadeOut(probe), FadeOut(success_box))
 
         equals_sign = Text("=").next_to(current_expression, RIGHT, buff=0.3)
-        rule_num = Text("(1)", font_size=25, color=YELLOW).next_to(equals_sign, UP, buff=0.05)
+        rule_num = Text("(1)", font_size=25, color=GREEN).next_to(equals_sign, UP, buff=0.05)
         final_result = Text(str(a), font_size=34).next_to(equals_sign, RIGHT, buff=0.3)
         self.play(Write(equals_sign))
         self.play(Write(rule_num))
@@ -155,8 +183,9 @@ class Soma_Definicao(Scene):
         self.wait(1)
 
         calculation_line.add(equals_sign, rule_num, final_result)
-        final_box = SurroundingRectangle(calculation_line, color=GREEN, buff=0.2)
-        self.play(ShowCreation(final_box))
+        final_box = SurroundingRectangle(calculation_line, color=YELLOW, buff=0.2)
+        # Alteração: ShowCreation -> Create
+        self.play(Create(final_box))
 
     def create_soma_expression(self, a, b, font_size=34):
         """Creates a single Text mobject for expressions like "soma(a, b)"."""

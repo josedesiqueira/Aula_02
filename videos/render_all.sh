@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Try to find manim in PATH or in a .venv above this folder
 resolve_manim() {
     # 1) If `manim` is already in PATH, use it
-    if command -v manim >/dev/null 2>&1; then
+    if command -v manim-venv >/dev/null 2>&1; then
         echo "manim"
         return
     fi
@@ -36,7 +36,7 @@ MANIM_CMD="$(resolve_manim)"
 echo "Rendering all *_scene.py files"
 echo
 
-find "$SCRIPT_DIR" -type f -name "*_scene.py" | while read -r FILE; do
+find "$SCRIPT_DIR" -type f -name "*_scene*.py" | while read -r FILE; do
     echo "Rendering: $FILE"
     "$MANIM_CMD" "$FILE" "$@" || echo "ERROR rendering $FILE"
     echo
