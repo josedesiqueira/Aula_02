@@ -1,25 +1,4 @@
-# manim -pqh subtracao_definicao_ce.py Subtracao_Definicao
-
 from manim import *
-import numpy as np
-import random
-
-
-def get_shake_animation(mobject, max_shake_distance=0.05, num_shakes=10):
-    start_pos = mobject.get_center()
-    shake_positions = []
-    for _ in range(num_shakes):
-        dx = random.uniform(-max_shake_distance, max_shake_distance)
-        dy = random.uniform(-max_shake_distance, max_shake_distance)
-        shake_positions.append(start_pos + np.array([dx, dy, 0]))
-
-    animations = []
-    for pos in shake_positions:
-        animations.append(mobject.animate.move_to(pos))
-
-    animations.append(mobject.animate.move_to(start_pos))
-    animations.append(FadeOut(mobject))
-    return Succession(*animations, run_time=0.3, lag_ratio=1)
 
 
 class Subtracao_Definicao(Scene):
@@ -33,19 +12,26 @@ class Subtracao_Definicao(Scene):
 
     def create_definitions_display(self):
         """Creates and arranges the definition texts for subtraction."""
+
+        # Def 1: subtracao(A, 0) = A
+        def1_text = Text("subtracao(A, 0) = A", font_size=32)
         def1 = VGroup(
             Text("(1)", font_size=30),
-            Text("subtracao(A, 0) = A", font_size=36)
+            def1_text
         ).arrange(RIGHT, buff=0.3)
 
+        # Def 2: subtracao(0, B) = B
+        def2_text = Text("subtracao(0, B) = B", font_size=32)
         def2 = VGroup(
             Text("(2)", font_size=30),
-            Text("subtracao(0, B) = B", font_size=36)
+            def2_text
         ).arrange(RIGHT, buff=0.3)
 
+        # Def 3: subtracao(A, B) = subtracao(A-1, B-1)
+        def3_text = Text("subtracao(A, B) = subtracao(A-1, B-1)", font_size=32)
         def3 = VGroup(
             Text("(3)", font_size=30),
-            Text("subtracao(A, B) = subtracao(A-1, B-1)", font_size=36)
+            def3_text
         ).arrange(RIGHT, buff=0.3)
 
         definitions_group = VGroup(def1, def2, def3)
@@ -55,7 +41,7 @@ class Subtracao_Definicao(Scene):
         return definitions_group
 
     def animate_recursive_steps(self, definitions):
-        """Animates the evaluation of subtracao(5, 2) with all refinements."""
+        """Animates the evaluation of subtracao(5, 2) with the final layout."""
         a, b = 5, 2
 
         calculation_line = VGroup()
@@ -72,39 +58,108 @@ class Subtracao_Definicao(Scene):
 
         while b > 0:
             probe = current_expression.copy()
-            probe.scale(36 / 34)
+            probe.scale(32 / 34)
             probe_target_pos = RIGHT * 5.0
 
-            # --- Probing animations ---
-            self.play(probe.animate.move_to(probe_target_pos, UP))
+            # --- Probing Definition 1 ---
+            self.play(probe.animate.move_to(probe_target_pos, aligned_edge=UP))
             self.play(probe.animate.align_to(definitions[0], UP))
-            box_def = SurroundingRectangle(definitions[0][1], color=RED)
-            box_probe = SurroundingRectangle(probe, color=RED)
+
+            # Indexing: Ajustado para o comprimento de "subtracao" (+5 chars que soma)
+            # Na soma era [7], aqui é [12]
+            target_0_def = definitions[0][1][12]
+
+            # Indexing: "subtracao(A, B)"
+            # "subtracao(" tem 10 chars.
+            # Na soma o offset era 5. Aqui é 10.
+            idx_b = 10 + len(str(a)) + 2 - 1
+            target_b_probe = probe[idx_b]
+
+            box_def = SurroundingRectangle(target_0_def, color=RED)
+            box_probe = SurroundingRectangle(target_b_probe, color=RED)
+
             self.play(Create(box_def), Create(box_probe))
-            self.play(get_shake_animation(box_probe.copy()))
+
+            # MODIFIED: More intense Wiggle (Igual ao arquivo da soma)
+            self.play(
+                Wiggle(
+                    box_probe,
+                    scale_value=1.4,
+                    rotation_angle=0.02 * TAU,
+                    n_wiggles=10
+                ),
+                Wiggle(
+                    box_def,
+                    scale_value=1.4,
+                    rotation_angle=0.02 * TAU,
+                    n_wiggles=10
+                ),
+                run_time=0.6
+            )
+
             self.play(FadeOut(box_def), FadeOut(box_probe))
+
+            # --- Probing Definition 2 ---
             self.play(probe.animate.align_to(definitions[1], UP))
-            box_def = SurroundingRectangle(definitions[1][1], color=RED)
-            box_probe = SurroundingRectangle(probe, color=RED)
+
+            # Indexing: "subtracao(0, B) = B"
+            # Na soma era [5], aqui é [10] (pois subtracao tem 5 letras a mais)
+            target_0_def_2 = definitions[1][1][10]
+
+            # Indexing: "subtracao(4, 3)" -> we want '4' (value a)
+            # Na soma era [5], aqui é [10]
+            target_a_probe = probe[10]
+
+            box_def = SurroundingRectangle(target_0_def_2, color=RED)
+            box_probe = SurroundingRectangle(target_a_probe, color=RED)
+
             self.play(Create(box_def), Create(box_probe))
-            self.play(get_shake_animation(box_probe.copy()))
+
+            # MODIFIED: More intense Wiggle (Igual ao arquivo da soma)
+            self.play(
+                Wiggle(
+                    box_probe,
+                    scale_value=1.4,
+                    rotation_angle=0.02 * TAU,
+                    n_wiggles=10
+                ),
+                Wiggle(
+                    box_def,
+                    scale_value=1.4,
+                    rotation_angle=0.02 * TAU,
+                    n_wiggles=10
+                ),
+                run_time=0.6
+            )
+
             self.play(FadeOut(box_def), FadeOut(box_probe))
+
+            # --- Probing Definition 3 (Success) ---
             self.play(probe.animate.align_to(definitions[2], UP))
 
-            # --- Rule 3 Success ---
-            success_box = SurroundingRectangle(definitions[2][1], color=YELLOW, buff=0.1)
+            # LHS of rule 3: "subtracao(A, B)"
+            # Na soma era [0:10], aqui é [0:15] (offset +5)
+            lhs_rule3 = definitions[2][1][0:15]
+
+            success_box = SurroundingRectangle(lhs_rule3, color=GREEN, buff=0.1)
+
             self.play(Create(success_box))
             self.wait(0.5)
             self.play(FadeOut(probe))
 
             # --- Explicit substitution animation ---
-            lhs_copy = current_expression.copy().scale(36 / 34)
-            lhs_copy.next_to(definitions[2][1], DOWN, buff=0.3)
+            lhs_copy = current_expression.copy().scale(32 / 34)
+            lhs_copy.next_to(lhs_rule3, DOWN, buff=0.3)
             self.play(Write(lhs_copy))
             self.wait(0.5)
 
-            temp_equals = Text("=", font_size=36).next_to(lhs_copy, RIGHT, buff=0.2)
-            intermediate_expr = Text(f"subtracao({a}-1, {b}-1)", font_size=36, color=YELLOW)
+            # RHS of rule 3: "subtracao(A-1, B-1)"
+            # Na soma começava em [13:], aqui começa em [18:] (offset +5)
+            rhs_rule3 = definitions[2][1][18:]
+
+            temp_equals = Text("=", font_size=32).next_to(lhs_copy, RIGHT, buff=0.2)
+            # Ajuste da cor para GREEN conforme o arquivo da soma
+            intermediate_expr = Text(f"subtracao({a}-1, {b}-1)", font_size=32, color=GREEN)
             intermediate_expr.next_to(temp_equals, RIGHT, buff=0.2)
             self.play(Write(temp_equals))
             self.play(Write(intermediate_expr))
@@ -120,7 +175,6 @@ class Subtracao_Definicao(Scene):
             self.play(Write(equals_sign))
             self.play(Write(rule_num))
 
-            # Update values for subtraction
             a -= 1
             b -= 1
 
@@ -136,10 +190,12 @@ class Subtracao_Definicao(Scene):
 
         # --- Base Case Step ---
         probe = current_expression.copy()
-        probe.scale(36 / 34)
+        probe.scale(32 / 34)
         probe_target_pos = RIGHT * 5.0
-        self.play(probe.animate.move_to(probe_target_pos, UP))
+
+        self.play(probe.animate.move_to(probe_target_pos, aligned_edge=UP))
         self.play(probe.animate.align_to(definitions[0], UP))
+
         success_box = SurroundingRectangle(definitions[0], color=YELLOW, buff=0.1)
         self.play(Create(success_box))
         self.wait(0.5)
